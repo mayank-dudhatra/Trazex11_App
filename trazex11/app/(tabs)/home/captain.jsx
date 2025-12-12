@@ -1,150 +1,154 @@
-import { View, Text, TouchableOpacity, ScrollView, Image } from "react-native";
-import { useRouter } from "expo-router";
+import { View, Text, TouchableOpacity, ScrollView, Image, Alert } from "react-native";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import Modal from "react-native-modal";
 
-
-
-export default function Nested() {
+export default function CaptainSelection() {
   const router = useRouter();
+  // 1. Receive the team data
+  const { teamData } = useLocalSearchParams();
+  
+  // 2. Parse the data (safely handle if undefined)
+  const team = teamData ? JSON.parse(teamData) : [];
 
   const [selectedCaptain, setSelectedCaptain] = useState(null);
   const [selectedViceCaptain, setSelectedViceCaptain] = useState(null);
   const [isModalVisible, setModalVisible] = useState(false);
 
-
-
-  const stocks = [
-    { name: 'Adani Ports', logo: 'https://images.dhan.co/symbol/ADANIPORTS.png', price: '$20.75', action: 'BUY' },
-    { name: 'Asian Paints Ltd', logo: 'https://images.dhan.co/symbol/ASIANPAINT.png', price: '$124.50', action: 'BUY' },
-    { name: 'Axis Bank Ltd', logo: 'https://images.dhan.co/symbol/AXISBANK.png', price: '$251.20', action: 'SELL' },
-    { name: 'Apollo Hospitals', logo: 'https://images.dhan.co/symbol/APOLLOHOSP.png', price: '$2.36', action: 'BUY' },
-    { name: 'Reliance Industries', logo: 'https://images.dhan.co/symbol/RELIANCE.png', price: '$223.50', action: 'SELL' },
-    { name: 'Tata Consultancy Services', logo: 'https://images.dhan.co/symbol/TCS.png', price: '$34.80', action: 'BUY' },
-    { name: 'Infosys Ltd', logo: 'https://images.dhan.co/symbol/INFY.png', price: '$18.45', action: 'BUY' },
-    { name: 'HDFC Bank Ltd', logo: 'https://images.dhan.co/symbol/HDFCBANK.png', price: '$147.60', action: 'SELL' },
-    { name: 'ICICI Bank Ltd', logo: 'https://images.dhan.co/symbol/ICICIBANK.png', price: '$67.25', action: 'BUY' },
-    { name: 'Wipro Ltd', logo: 'https://images.dhan.co/symbol/WIPRO.png', price: '$5.15', action: 'BUY' },
-    { name: 'Bharti Airtel Ltd', logo: 'https://images.dhan.co/symbol/BRITEL.png', price: '$12.50', action: 'SELL' },
-    { name: 'Larsen & Toubro', logo: 'https://images.dhan.co/symbol/LT.png', price: '$85.75', action: 'BUY' },
-    { name: 'Maruti Suzuki', logo: 'https://images.dhan.co/symbol/MARUTI.png', price: '$7.80', action: 'SELL' },
-    { name: 'State Bank of India', logo: 'https://images.dhan.co/symbol/SBIN.png', price: '$50.25', action: 'BUY' },
-    { name: 'HCL Technologies', logo: 'https://images.dhan.co/symbol/HCLTECH.png', price: '$10.60', action: 'SELL' },
-  ];
-  
+  // Validation before joining
+  const handleJoinContest = () => {
+    if (selectedCaptain === null || selectedViceCaptain === null) {
+        Alert.alert("Selection Required", "Please select both a Captain and a Vice Captain.");
+        return;
+    }
+    setModalVisible(true);
+  };
 
   return (
     <View className="flex-1 bg-black">
-              
-                    <View className="h-14 mb-8 bg-[#3FD68C] flex-row items-center  ">
-                <TouchableOpacity className="pr-4" onPress={() => router.back()}>
-                    <Ionicons name="chevron-back" size={35} color="white" />
-                </TouchableOpacity>
-                <View className="flex-row items-center gap-56 ">
-                    <View className="flex">
-                        <Text className="text-white text-lg font-bold">5 JAN</Text>
-                        <Text className="text-white text-s font-medium">NSE</Text>
-                    </View>
-                    <Text className="text-red-500 text-lg font-bold">10m 15s</Text>
-                </View>
+      
+      {/* Header */}
+      <View className="h-14 mb-4 bg-[#3FD68C] flex-row items-center">
+        <TouchableOpacity className="pr-4" onPress={() => router.back()}>
+            <Ionicons name="chevron-back" size={35} color="white" />
+        </TouchableOpacity>
+        <View className="flex-row items-center gap-24">
+            <View>
+                <Text className="text-white text-lg font-bold">5 JAN</Text>
+                <Text className="text-white text-s font-medium">NSE</Text>
             </View>
-
-      <View className="flex justify-center items-center gap-2 mb-8">
-        <Text className="text-2xl font-bold text-white">Choose your Captain & Vice Captain</Text>
-        <Text className="text-lg font-semibold text-gray-500">C gets 2x points & VC gets 1.5x points</Text>
+            <Text className="text-red-500 text-lg font-bold">10m 15s</Text>
+        </View>
       </View>
 
-      {/* Status Bar */}
-      <View className="flex-row items-center justify-between  bg-black   rounded-lg ">
-           <Text className="text-lg font-bold text-white pl-5">STOCKS/PRICE</Text>
-           <View className="flex-row items-center justify-center pr-5 gap-16">
-           <Text className="text-lg font-bold text-white ">C</Text>
-           <Text className="text-lg font-bold text-white ">VC</Text>
+      {/* Instructions */}
+      <View className="flex justify-center items-center gap-2 mb-4 px-4">
+        <Text className="text-2xl font-bold text-white text-center">Choose Captain & VC</Text>
+        <Text className="text-md font-semibold text-gray-400 text-center">
+            C gets <Text className="text-white font-bold">2x</Text> points & VC gets <Text className="text-white font-bold">1.5x</Text> points
+        </Text>
+      </View>
+
+      {/* List Header */}
+      <View className="flex-row items-center justify-between bg-[#222] py-2 px-4 border-b border-gray-700">
+           <Text className="text-sm font-bold text-gray-400">SELECTED STOCKS ({team.length})</Text>
+           <View className="flex-row items-center gap-10 pr-2">
+             <Text className="text-sm font-bold text-gray-400 text-center w-10">C</Text>
+             <Text className="text-sm font-bold text-gray-400 text-center w-10">VC</Text>
            </View>
-           </View>
+      </View>
 
-
-
-      {/* Stocks List */}
-      <ScrollView className="">
-        {stocks.map((stock, index) => (
-          <View key={index} className="flex-row items-center justify-between p-4  border-b border-gray-200">
-            <View className="flex-row items-center">
-              <Image source={{ uri: stock.logo }} className="w-12 h-12 mr-2" />
-              <View className="flex-col">
-              <Text className="text-white text-lg font-bold">
-               {stock.name.length > 15 ? `${stock.name.slice(0, 14)}...` : stock.name} </Text>            
-              <Text className="text-white text-base font-semibold">{stock.price} • {stock.action} </Text>
+      {/* Stocks List - Using PASSED DATA */}
+      <ScrollView className="flex-1 mb-20">
+        {team.map((stock, index) => (
+          <View key={index} className="flex-row items-center justify-between p-3 border-b border-[#222]">
+            {/* Stock Info */}
+            <View className="flex-row items-center flex-1">
+              <Image source={{ uri: stock.logo }} className="w-10 h-10 mr-3 rounded-full bg-white" resizeMode="contain" />
+              <View>
+                <Text className="text-white text-md font-bold w-32" numberOfLines={1}>{stock.name}</Text>            
+                <Text className="text-gray-400 text-xs font-semibold">
+                    {stock.price} • <Text className={stock.actionType === 'BUY' ? "text-green-500" : "text-red-500"}>{stock.actionType}</Text>
+                </Text>
               </View>
             </View>
 
+            {/* Selection Buttons */}
+            <View className="flex-row items-center gap-6">
+                {/* Captain Button */}
+                <TouchableOpacity
+                    className={`w-10 h-10 border-2 rounded-full flex items-center justify-center ${
+                    selectedCaptain === index ? 'bg-[#3FD68C] border-[#3FD68C]' : 'border-gray-600'
+                    }`}
+                    onPress={() => {
+                        setSelectedCaptain(selectedCaptain === index ? null : index);
+                        if (selectedViceCaptain === index) setSelectedViceCaptain(null);
+                    }}
+                >
+                    <Text className={`font-extrabold text-lg ${selectedCaptain === index ? 'text-black' : 'text-gray-500'}`}>C</Text>
+                </TouchableOpacity>
 
-            <View className="flex-row items-center gap-4">
-  <TouchableOpacity
-    className={`w-12 h-12 border-2 rounded-full flex items-center justify-center ${
-      selectedCaptain === index ? 'bg-[#3FD68C] border-[#3FD68C]' : 'border-[#222222]'
-    }`}
-    onPress={() => {
-      setSelectedCaptain(selectedCaptain === index ? null : index);
-      if (selectedViceCaptain === index) setSelectedViceCaptain(null); // Clear VC if selected as C
-    }}
-  >
-    <Text className="text-white font-extrabold text-2xl">C</Text>
-  </TouchableOpacity>
-
-  <TouchableOpacity
-    className={`w-12 h-12 border-2 rounded-full flex items-center justify-center ${
-      selectedViceCaptain === index ? 'bg-[#cd2827] border-[#cd2827]' : 'border-[#222222]'
-    }`}
-    onPress={() => {
-      setSelectedViceCaptain(selectedViceCaptain === index ? null : index);
-      if (selectedCaptain === index) setSelectedCaptain(null); // Clear C if selected as VC
-    }}
-  >
-    <Text className="text-white font-extrabold text-2xl">VC</Text>
-  </TouchableOpacity>
-</View>
-
-
-
+                {/* Vice Captain Button */}
+                <TouchableOpacity
+                    className={`w-10 h-10 border-2 rounded-full flex items-center justify-center ${
+                    selectedViceCaptain === index ? 'bg-[#3FD68C] border-[#3FD68C]' : 'border-gray-600'
+                    }`}
+                    onPress={() => {
+                        setSelectedViceCaptain(selectedViceCaptain === index ? null : index);
+                        if (selectedCaptain === index) setSelectedCaptain(null);
+                    }}
+                >
+                    <Text className={`font-extrabold text-lg ${selectedViceCaptain === index ? 'text-black' : 'text-gray-500'}`}>VC</Text>
+                </TouchableOpacity>
+            </View>
           </View>
         ))}
       </ScrollView>
 
       {/* Next Button */}
-      <View className="absolute bottom-2 left-0 right-0 flex-row justify-center gap-4">
-    <TouchableOpacity className="bg-[#3FD68C] rounded-full w-48 h-12 flex-row gap-4 justify-center items-center" onPress={() => setModalVisible(true)}>
-      <Text className="text-white text-xl font-bold">Next</Text>
-      <Ionicons name="chevron-forward-outline" size={22} color="white" />
-    </TouchableOpacity>
-  </View>
+      <View className="absolute bottom-0 left-0 right-0 p-4 bg-black border-t border-[#222] items-center">
+        <TouchableOpacity 
+            className={`rounded-full w-full h-12 flex-row gap-4 justify-center items-center ${selectedCaptain !== null && selectedViceCaptain !== null ? 'bg-[#3FD68C]' : 'bg-gray-700'}`} 
+            onPress={handleJoinContest}
+            disabled={selectedCaptain === null || selectedViceCaptain === null}
+        >
+            <Text className="text-white text-xl font-bold">JOIN CONTEST</Text>
+        </TouchableOpacity>
+      </View>
 
-  {/* Bottom Sheet Modal */}
-  <Modal
+      {/* Bottom Sheet Modal */}
+      <Modal
         isVisible={isModalVisible}
         onBackdropPress={() => setModalVisible(false)}
         swipeDirection="down"
         onSwipeComplete={() => setModalVisible(false)}
         style={{ justifyContent: "flex-end", margin: 0 }}
       >
-        <View className="bg-white rounded-t-3xl p-4">
-          <Text className="text-black text-lg font-bold mb-2">Confirmation Entry</Text>
-          <Text className="text-gray-700 mb-4">Price Pool: $5,000,000</Text>
-          <Text className="text-gray-700 mb-4">Entry Fee: $50</Text>
+        <View className="bg-white rounded-t-3xl p-6">
+          <Text className="text-black text-xl font-bold mb-2 text-center">Confirm Entry</Text>
+          
+          <View className="bg-gray-100 p-4 rounded-lg mb-4">
+             <View className="flex-row justify-between mb-2">
+                <Text className="text-gray-600">Total Winnings</Text>
+                <Text className="text-black font-bold">₹5,00,000</Text>
+             </View>
+             <View className="flex-row justify-between">
+                <Text className="text-gray-600">Entry Fee</Text>
+                <Text className="text-green-600 font-bold">₹50</Text>
+             </View>
+          </View>
 
           <TouchableOpacity
-            className="bg-[#3FD68C] rounded-full h-12 justify-center items-center"
+            className="bg-[#3FD68C] rounded-full h-12 justify-center items-center shadow-lg"
             onPress={() => {
-                setModalVisible(false); // close modal first
-
-                // Use a small delay to ensure modal has closed
+                setModalVisible(false); 
                 setTimeout(() => {
                   router.push("/(tabs)/mycontest"); 
-                }, 100);
+                }, 300);
               }}
             >
-            <Text className="text-white font-bold text-lg" >JOIN CONTEST</Text>
+            <Text className="text-white font-bold text-lg">CONFIRM & JOIN</Text>
           </TouchableOpacity>
         </View>
       </Modal>
